@@ -27,8 +27,10 @@ Untuk sistem kata kunci komentar → DM materi yang bisa dikonfigurasi per posti
 - `server.js`: Web server Express & endpoint API internal.
 - `scripts/editorial-ai.js`: Generator naskah warta berbahasa Indonesia alami berbasis LLM.
 - `scripts/instant-news-dispatcher.js`: Pengirim otomatis dan pemicu publikasi Instagram.
+- `scripts/ig-browser-uploader.js`: Uploader Instagram via browser DOM Puppeteer + cookie session (fallback jika token Meta API kadaluarsa).
 - `scripts/content-cms.js`: Pengelola artikel dan pipeline status berita.
 - `public/carousel.html`: Template visual carousel 4 slide untuk rendering Puppeteer.
+- Jembatan Web Remote Desktop (HITL): `/home/ubuntu/browser-gateway/start-gateway.sh` (noVNC port 6080 untuk intervensi manusia saat CAPTCHA/login).
 
 ## 3. Standar Edukasi 4 Slide (@sputarai)
 Satu unggahan mengajarkan satu pemahaman; carousel tepat 4 slide (rasio 4:5):

@@ -15,9 +15,10 @@ Untuk komentar dan DM, muat `instagram-publishing-automation` beserta `reference
 Untuk sistem kata kunci komentar → DM materi yang bisa dikonfigurasi per postingan, muat `references/comment-to-dm-runtime.md`. Runner dan timer terpisah dari mesin berita; bedakan terpasang standby, kampanye aktif, dan pengiriman nyata yang telah diverifikasi.
 
 ## 1. Lokasi Proyek & Layanan Inti
-- **Direktori Kode Aktif:** `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/`
-- **Layanan PM2:** `sputarai-ml-scorer` (ID 5, port HTTP `127.0.0.1:3055`)
-  - Skrip server ML: `/home/ubuntu/sputarball/ml_scorer/server.py`
+- **Direktori Kode Aktif:** `/home/ubuntu/penelitian-pola-pikir-ai/` (backup: `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/`)
+- **Layanan PM2:**
+  - `penelitian-ai`: Express web server & API port `:3050` (`server.js`, melayani `/api/news` AI Radar dan telemetri)
+  - `sputarai-ml-scorer` (ID 5, port HTTP `127.0.0.1:3055`): Skrip server ML `/home/ubuntu/sputarball/ml_scorer/server.py`
   - Venv: `/home/ubuntu/ml-resource-kit/.venv/bin/python`
   - Model: `sentence-transformers/all-MiniLM-L6-v2`
 - **Database Utama:** SQLite `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/data/db/chronicle.sqlite`
@@ -37,7 +38,7 @@ Satu unggahan mengajarkan satu pemahaman; carousel tepat 4 slide (rasio 4:5):
 - **Slide 3:** Contoh masukan → langkah agen → hasil, termasuk batas dan peran manusia yang relevan.
 - **Slide 4:** Rangkuman, latihan kecil atau pertanyaan diskusi.
 
-Jangan mengarang hasil demo, penghematan, atau klaim bebas salah. Bedakan agen yang memilih langkah dan menggunakan alat dari otomatisasi beraturan. Gunakan data sintetis netral. Pedoman lengkap ada di skill `content-intelligence`, referensi `references/sputarai-editorial-direction.md`. Perubahan pedoman tidak membuktikan generator atau publisher telah diubah.
+Jangan mengarang hasil demo, penghematan, atau klaim bebas salah. Bedakan agen yang memilih langkah dan menggunakan alat dari otomatisasi beraturan. Gunakan data sintetis netral. Pedoman lengkap ada di skill `content-intelligence` (dokumen editorial `sputarai-editorial-direction.md` pada skill tersebut). Perubahan pedoman tidak membuktikan generator atau publisher telah diubah.
 
 ## Desain produksi yang telah disetujui
 - Kontrak format kanonis: `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/content-studio/design-contract.json`.
@@ -79,7 +80,7 @@ Untuk SFX, gunakan `references/approved-sfx-palette.md`: tiga rekaman Mixkit dan
 ## Landing Page & Funnel Konversi
 - Landing page live: https://www.jajandigital.web.id/sputarai/ (file: /home/ubuntu/penelitian-pola-pikir-ai/public/sputarai/index.html)
 - CTA WhatsApp konsultasi: 085764985114 (nomor khusus SputarAI, bukan WA pribadi Bagas)
-- Auto-reply komentar IG aktif: timer systemd `sputarai-comment-dm.timer` 2 menit, config `config/comment-dm.json`, sending ON
+- Auto-reply komentar IG: timer systemd `sputarai-comment-dm.timer`, config `config/comment-dm.json`. Selalu verifikasi status timer (`systemctl is-active sputarai-comment-dm.timer`), flag `enabled` di config, dan validitas token sebelum berasumsi auto-reply aktif.
 - Alur konversi: komentar keyword → DM otomatis berisi link landing page → pengunjung klik → halaman jasa → tombol WA
 - Pendaftaran Keyword Baru: Setiap pembuatan konten dengan kata kunci CTA baru (misal: CHAT, STOK, GUDANG, NOTA), wajib segera ditambahkan ke `config/comment-dm.json` pada list `keywords` agar pengujian `python3 -m unittest tests/test_comment_dm.py` lulus dan auto-reply siap.
 - Caption DILARANG berisi disclaimer/kredit sumber ("Visual ini ilustrasi konsep...", rujukan Anthropic, label SFX Mixkit). Bersih tanpa label AI/sumber.

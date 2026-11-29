@@ -1,6 +1,6 @@
 ---
 name: instagram-publishing-automation
-description: Use when automating Instagram posts via Meta Graph API.
+description: Automate Instagram posts via Meta API or browser & HITL.
 version: 0.2.0
 author: Bagas Cihuy & Hermes Agent
 license: MIT
@@ -20,8 +20,18 @@ Automated Instagram carousel publishing, Meta Graph API integration, and content
 - `references/typography-standard-sputarai.md`: Sputarai typography scale, font pairings, and contrast rules.
 - `references/photo-first-news-cover.md`: Cover photo editorial layouts and zero-text-clutter headline grids.
 - `references/technical-blueprint-svg.md`: Technical SVG blueprint overlays and infogfx styling.
+- `references/browser-automation-and-remote-desktop-hitl.md`: Puppeteer browser publishing, cookie session, and noVNC remote desktop HITL bridge.
 
 ---
+
+## When to Use
+Use when automating Instagram carousel or media publishing, managing @sputarai content operations, checking API tokens, or troubleshooting Meta Graph API errors.
+
+## Token Prefix & Host Routing Rules
+- **Token Prefix Compatibility**:
+  - `IGAAN...` / `IG...` (Instagram User Access Token): strictly targets `https://graph.instagram.com/` (used by Sputar AI uploader and comment-dm scripts). Generated via Meta for Developers -> Instagram App -> User Token Generator.
+  - `EAAn...` / `EAAB...` (Facebook User / System User Token): strictly targets `https://graph.facebook.com/`. Sending `EAAn...` to `graph.instagram.com` immediately fails with `401 OAuthException (code 190): Invalid OAuth access token - Cannot parse access token`. Never attempt to route Facebook user tokens to `graph.instagram.com`.
+  - When inspecting token errors, check the prefix first before running API calls. If prefix mismatches the target host, stop and instruct generating the matching token type.
 
 ## Current SputarAI direction
 
@@ -61,3 +71,10 @@ For explicitly authorized four-video SputarAI carousel uploads, load `references
 ## 4. Headless Carousel Rendering
 - Use Playwright / Chromium CDP with exact viewport `1080x1350` (4:5 portrait ratio).
 - Render HTML templates with zero CLS, crisp typography, and export at device scale factor 2 for retina sharpness.
+
+## 5. Browser Automation & Interactive Web Remote Desktop (HITL)
+When Meta Developer tokens expire, permissions break, or API access is deprecated, switch to browser DOM automation with interactive remote desktop:
+- **Browser Controller (`scripts/ig-browser-uploader.js`)**: Puppeteer controller with `--images`, `--caption`, `--session`, `--dry-run`. Injects stealth flags (`--no-sandbox`, `--disable-dev-shm-usage`, strip `navigator.webdriver`), handles bilingual selectors (`Buat`/`Create`, `Selanjutnya`/`Next`, `Bagikan`/`Share`), and persists session cookies.
+- **Web Remote Desktop Bridge (`/home/ubuntu/browser-gateway/`)**: Xvfb display `:99` + Fluxbox + x11vnc (`:5900`) + websockify (`:6080` serving noVNC).
+- **Human-in-the-Loop Interactivity**: If Instagram presents a challenge, CAPTCHA, or login wall, the operator accesses `http://<IP>:6080/vnc.html?autoconnect=true&resize=scale` to solve it in real-time without restarting VPS services.
+- Detailed procedures and operational commands in `references/browser-automation-and-remote-desktop-hitl.md`.
