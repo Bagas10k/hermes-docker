@@ -33,7 +33,7 @@ Layanan gateway terletak di `/home/ubuntu/browser-gateway/`:
 - **Display Virtual**: Xvfb pada `:99` resolusi `1280x800x24`.
 - **Window Manager**: `fluxbox` ringan tanpa compositing berat.
 - **VNC Daemon**: `x11vnc` terikat pada `127.0.0.1:5900`.
-- **Websocket / HTTP Proxy**: `websockify` pada `0.0.0.0:6080` menyajikan berkas statis `/usr/share/novnc`.
+- **Websocket / HTTP Proxy**: `websockify` pada `0.0.0.0:6080` menyajikan berkas statis `/usr/share/novnc` via flag `--web=/usr/share/novnc`.
 
 ### Perintah Operasional
 ```bash
@@ -51,14 +51,16 @@ ss -ltnp | grep -E ':(5900|6080)'
 
 ## 3. Skrip Penerbitan Browser (`ig-browser-uploader.js`)
 
-Lokasi berkas: `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js`
+Lokasi berkas aktif: `/home/ubuntu/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js`
 
 ### Fitur Utama:
-1. **Stealth Flags**: Menghapus flag `navigator.webdriver`, mengonfigurasi viewport 1280x800, masking Chrome user-agent modern.
+1. **Stealth Flags & First-Run Bypass**:
+   - Menghapus flag `navigator.webdriver`, mengonfigurasi viewport 1280x800, masking Chrome user-agent modern.
+   - Wajib sertakan flag `--no-first-run --no-default-browser-check --disable-fre --password-store=basic` untuk mencegah Chromium menampilkan dialog modal Terms of Service (ToS) / First Run Experience yang memblokir halaman web.
 2. **Fleksibilitas Sesi Cookie**:
    - Mendukung format array cookie standar Puppeteer/Chromium (`[{"name":"sessionid", ...}]`).
    - Mendukung format key-value sederhana: `{"sessionid": "...", "ds_user_id": "...", "csrftoken": "..."}`.
-   - Sesi tersimpan aman di: `/home/ubuntu/.chronicle-secrets/instagram-session.json`.
+   - Sesi tersimpan di direktori profil atau file JSON: `/home/ubuntu/.browser-desktop/profile` atau file sesi terisolasi.
 3. **Selektor Dwi-Bahasa (Bilingual DOM Matcher)**:
    - Tombol Buat: `aria-label="Postingan baru"`, `aria-label="New post"`, teks "Buat", atau "Create".
    - Tombol Selanjutnya: teks "Selanjutnya" atau "Next".
@@ -69,14 +71,14 @@ Lokasi berkas: `/home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/scr
 ### Contoh Eksekusi CLI:
 ```bash
 # Jalankan dry-run untuk verifikasi alur UI tanpa mempublikasikan
-node /home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js \
+node /home/ubuntu/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js \
   --images /path/to/slide-1.png,/path/to/slide-2.png,/path/to/slide-3.png,/path/to/slide-4.png \
   --caption "Caption warta..." \
   --session /home/ubuntu/.chronicle-secrets/instagram-session.json \
   --dry-run
 
 # Publikasi riil
-node /home/ubuntu/hermes-backup/projects/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js \
+node /home/ubuntu/penelitian-pola-pikir-ai/scripts/ig-browser-uploader.js \
   --images /path/to/slide-1.png,/path/to/slide-2.png,/path/to/slide-3.png,/path/to/slide-4.png \
   --caption "Caption warta..." \
   --session /home/ubuntu/.chronicle-secrets/instagram-session.json
@@ -95,17 +97,24 @@ Bila sesi belum login atau Instagram memicu checkpoint keamanan:
    DISPLAY=:99 /usr/local/bin/chromium \
      --no-sandbox \
      --disable-dev-shm-usage \
+     --no-first-run \
+     --no-default-browser-check \
+     --disable-fre \
+     --password-store=basic \
      --user-data-dir=/home/ubuntu/.browser-desktop/profile \
-     https://www.instagram.com/
+     https://www.instagram.com/accounts/login/
    ```
 4. Operator mengontrol peramban lewat noVNC (klik mouse, input password, verifikasi puzzle/OTP).
-5. Setelah berhasil masuk ke beranda Instagram, tutup Chromium atau simpan cookie sesi ke file session JSON.
+5. Setelah berhasil masuk ke beranda Instagram, profil otomatis menyimpan cookie sesi di `/home/ubuntu/.browser-desktop/profile`.
 6. Skrip otomasi selanjutnya dapat berjalan kembali secara headless.
 
 ---
 
 ## 5. Kaidah & Jebakan (Pitfalls)
 
-- **Wajib flag `--no-sandbox` dan `--disable-dev-shm-usage`**: Tanpa flag ini, Chromium headless di lingkungan container/VPS sering crash tiba-tiba karena alokasi shared memory `/dev/shm` yang terbatas.
+- **Wajib flag `--no-sandbox` dan `--disable-dev-shm-usage`**: Tanpa flag ini, Chromium di lingkungan container/VPS sering crash tiba-tiba karena alokasi shared memory `/dev/shm` yang terbatas.
+- **Wajib flag `--no-first-run --no-default-browser-check --disable-fre`**: Jika profil baru digunakan tanpa flag ini, Chromium akan menampilkan dialog sambutan "Terms of Service" yang memblokir navigasi URL sampai tombol konfirmasi ditekan secara visual.
+- **Tangkapan Layar Headless via `ffmpeg`**: Bila `scrot` atau `import` tidak terpasang di VPS minimalis, tangkap layar X11 menggunakan `ffmpeg -y -f x11grab -video_size 1280x800 -i :99.0 -vframes 1 /tmp/screenshot.png`.
+- **Automasi Keyboard/Mouse Virtual dengan `xdotool`**: Untuk memfokuskan jendela atau menekan Enter pada dialog sistem X11 secara terprogram, gunakan `DISPLAY=:99 xdotool search --onlyvisible --class chromium windowactivate --sync key Return`.
 - **Haram menyimpan password mentah di skrip atau git**: Kredensial akun Instagram harus dimasukkan manual oleh operator via noVNC saat pertama kali login; setelah itu hanya cookie sesi terenkripsi/terisolasi yang disimpan.
 - **Toleransi transisi tombol dialog modal**: Instagram menggunakan animasi transisi CSS saat membuka modal unggah berkas; berikan jeda eksplisit (1.5 - 2 detik) setelah upload file sebelum mencari tombol "Selanjutnya" agar selektor tidak gagal mendeteksi node DOM.

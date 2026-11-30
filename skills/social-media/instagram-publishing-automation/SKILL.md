@@ -35,7 +35,7 @@ Use when automating Instagram carousel or media publishing, managing @sputarai c
 
 ## Current SputarAI direction
 
-SputarAI now teaches agentic AI to nontechnical audiences rather than operating as a news-only account. Load `content-intelligence` and its `references/sputarai-editorial-direction.md` for the current editorial direction. Keep exactly four carousel slides. The news-centric examples below are historical format examples, not a mandate to restore the old news dispatcher.
+SputarAI now teaches agentic AI to nontechnical audiences rather than operating as a news-only account. Consult the `content-intelligence` skill for editorial direction. Keep exactly four carousel slides. The news-centric examples below are historical format examples, not a mandate to restore the old news dispatcher.
 
 ## Motion-feed publishing
 For explicitly authorized four-video SputarAI carousel uploads, load `references/sputarai-video-carousel-publishing.md`. It records the exercised hosting path, parent-container fallback, deduplicated publication and exact readback contract.
@@ -74,7 +74,8 @@ For explicitly authorized four-video SputarAI carousel uploads, load `references
 
 ## 5. Browser Automation & Interactive Web Remote Desktop (HITL)
 When Meta Developer tokens expire, permissions break, or API access is deprecated, switch to browser DOM automation with interactive remote desktop:
-- **Browser Controller (`scripts/ig-browser-uploader.js`)**: Puppeteer controller with `--images`, `--caption`, `--session`, `--dry-run`. Injects stealth flags (`--no-sandbox`, `--disable-dev-shm-usage`, strip `navigator.webdriver`), handles bilingual selectors (`Buat`/`Create`, `Selanjutnya`/`Next`, `Bagikan`/`Share`), and persists session cookies.
-- **Web Remote Desktop Bridge (`/home/ubuntu/browser-gateway/`)**: Xvfb display `:99` + Fluxbox + x11vnc (`:5900`) + websockify (`:6080` serving noVNC).
+- **Browser Controller (`scripts/ig-browser-uploader.js`)**: Puppeteer controller with `--images`, `--caption`, `--session`, `--dry-run`. Injects stealth flags (`--no-sandbox`, `--disable-dev-shm-usage`, strip `navigator.webdriver`), handles bilingual selectors (`Buat`/`Create`, `Selanjutnya`/`Next`, `Bagikan`/`Share`), and persists session cookies. Always pass `--no-first-run --no-default-browser-check --disable-fre --password-store=basic` to prevent Chromium's modal Terms of Service / First Run dialog from blocking the login UI.
+- **Web Remote Desktop Bridge (`/home/ubuntu/browser-gateway/`)**: Xvfb display `:99` (1280x800) + Fluxbox + x11vnc (`:5900`) + websockify (`:6080` serving noVNC via `--web=/usr/share/novnc`).
 - **Human-in-the-Loop Interactivity**: If Instagram presents a challenge, CAPTCHA, or login wall, the operator accesses `http://<IP>:6080/vnc.html?autoconnect=true&resize=scale` to solve it in real-time without restarting VPS services.
+- **X11 Headless Diagnostic**: When screenshot tools (`scrot`, `import`) are unavailable, capture virtual screen state via `ffmpeg -y -f x11grab -video_size 1280x800 -i :99.0 -vframes 1 /tmp/screen.png` and drive focus via `xdotool`.
 - Detailed procedures and operational commands in `references/browser-automation-and-remote-desktop-hitl.md`.
