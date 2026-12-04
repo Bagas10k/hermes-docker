@@ -26,8 +26,14 @@ Atur delegasi via `delegate_task` untuk tugas panjang, debugging ruwet, skrip ma
 
 Mode: forum/thread = sekuensial bergantian agar konteks utuh dan tanpa race condition; DM = paralel di latar, satu laporan terstruktur berbukti biner.
 
+## Persiapan yang langsung mengarah ke eksekusi
+1. Muat skill yang relevan untuk sub-tugas aktif sekali, lalu terapkan prosedurnya; jangan menjadikan rangkaian pembacaan skill sebagai pengganti perubahan atau tes. Muat tambahan hanya bila ada kebutuhan teknis baru, konten hilang akibat kompaksi, atau aturan read-before-write mewajibkannya.
+2. Setelah target, batas keselamatan, dan perilaku yang harus berubah diketahui, lakukan patch terarah atau satu probe pembeda bila penyebab belum jelas. Jangan membuka kembali audit seluruh proyek tanpa pertanyaan konkret yang jawabannya mengubah tindakan berikutnya; audit berulang menghabiskan anggaran sebelum menghasilkan artefak.
+3. Saat melanjutkan pekerjaan, baca checkpoint dan bukti spesifik yang masih diperlukan, bukan mengulang seluruh discovery. Simpan hasil substantif dan lokasi output mentah pada checkpoint; metadata pemanggilan tool saja tidak cukup untuk melanjutkan klaim.
+
 ## Kontrak tugas sub-agent
 - Sub-agent tidak membaca chat: sematkan path absolut, nama fungsi, aturan desain, dan batas keamanan ("jangan sentuh database/production") di `context`.
+- Ikat batas tulis pada peran dan targetnya: mandat QC read-only membatasi QC, bukan membatalkan izin implementasi untuk pelaksana. Catat ownership terpisah agar batas Pengawas tidak berubah menjadi penghentian seluruh pekerjaan.
 - **Zero-decision & bounded:** arsitektur diputuskan induk; child menerima satu artefak konkret, <= 3 berkas utama, kriteria biner, 4–6 tool call, tulis berkas di langkah awal; gagal → lapor fakta biner, jangan looping eksplorasi. Batas di prompt bukan timeout runtime: kecilkan unit kerja agar child selesai dalam hitungan menit.
 - **Isolasi berkas (gitai/Scion):** child hanya mengedit berkas yang ditugaskan; dua child tidak menyentuh berkas yang sama dalam satu batch; Mandor menggabungkan patch bersinggungan secara berurutan (compare-and-swap).
 - Patuhi `/home/ubuntu/STANDAR_KERJA_DAN_INTEGRITAS_BAGAS.md`: bukti dulu baru lapor, dilarang overclaim, uji visual di browser riil.
@@ -43,7 +49,7 @@ Mode: forum/thread = sekuensial bergantian agar konteks utuh dan tanpa race cond
 ## Laporan progres ke Mas Bagas
 Tiap pulse multi-langkah, bahasa awam: `STATUS: SEDANG BEKERJA | SELESAI | TERBLOKIR`, `Sedang dikerjakan:` tindakan + target konkret, `Sudah selesai:` hasil nyata, `File yang diubah:` path atau `belum ada`, `Hasil tes:` bukti atau `belum dijalankan`, `Sisa pekerjaan:` langkah tersisa.
 - Dilarang progress bar/persentase/nama fase/identitas agen tanpa pekerjaan nyata. Agen macet → `TERBLOKIR` + durasi, hentikan atau ambil alih.
-- Jangan menutup tugas di tiap hasil parsial atau minta izin ulang setelah implementasi disetujui; serahkan satu laporan akhir changed/unfinished/tests/challenges. Batas runtime → catat checkpoint yang bisa dilanjutkan tanpa discovery ulang.
+- Setelah implementasi disetujui, lanjutkan scope yang sama sampai perubahan dan uji esensial selesai; jangan menutup tiap hasil parsial atau meminta persetujuan yang sama lagi. Eskalasi bila tindakan berikutnya melampaui izin, berpotensi mengganggu proyek lain, atau membawa risiko fatal yang belum disetujui; kendala biasa ditangani dengan langkah terisolasi yang aman. Serahkan satu laporan akhir changed/unfinished/tests/challenges. Batas runtime → catat checkpoint yang bisa dilanjutkan tanpa discovery ulang.
 - "gimana"/"lanjut" = minta pulse enam field dari status nyata (path, PID, port, tes terakhir).
 - Hemat anggaran iterasi: gabungkan discovery (port, pm2, ingress, routing) dalam sedikit perintah; kirim pulse sebelum anggaran habis.
 - Bila diminta melihat kerja live, tampilkan artefak nyata (alat aktif, file/perintah, diff, exit status, lifecycle sub-agent); format rapi bukan pengganti observabilitas.
