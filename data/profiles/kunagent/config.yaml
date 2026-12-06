@@ -17,3 +17,7 @@ compression:
   protect_last_n: 10
   proactive_prune_min_result_chars: 4000
   proactive_prune_min_reclaim_tokens: 2048
+display:
+  message_reactions: false
+  in_app_tips: false
+  in_app_tours: false

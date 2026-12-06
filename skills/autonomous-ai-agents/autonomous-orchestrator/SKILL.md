@@ -26,7 +26,12 @@ Atur delegasi via `delegate_task` untuk tugas panjang, debugging ruwet, skrip ma
 
 Mode: forum/thread = sekuensial bergantian agar konteks utuh dan tanpa race condition; DM = paralel di latar, satu laporan terstruktur berbukti biner.
 
-## Persiapan yang langsung mengarah ke eksekusi
+## Fallback saat skill tidak ditemukan
+1. Setelah kegagalan lookup pertama, panggil `skills_list` (pakai kategori bila diketahui) dan salin nilai `name` hasilnya secara persis ke `skill_view`. Jangan mencoba variasi nama yang ditebak atau menambahkan spasi/karakter Unicode tak terlihat; argumen rusak bukan bukti bahwa skill tidak tersedia.
+2. Jika skill tetap tidak ditemukan, lanjutkan pekerjaan aman memakai alat yang tersedia dan dokumentasi resmi untuk fakta produk/teknis. Jangan mencari aturan internal pengguna di internet.
+3. Tanyakan kepada Mas Bagas hanya bila informasi, pilihan, atau izin yang dibutuhkan tidak dapat diperoleh melalui alat. Jangan meminta pengguna mengetik `continue` hanya karena lookup gagal; kegagalan lookup bukan alasan menghentikan tugas yang masih dapat dilakukan.
+
+## Persiapan yang langsung mengarah ke eksekusi 
 1. Muat skill yang relevan untuk sub-tugas aktif sekali, lalu terapkan prosedurnya; jangan menjadikan rangkaian pembacaan skill sebagai pengganti perubahan atau tes. Muat tambahan hanya bila ada kebutuhan teknis baru, konten hilang akibat kompaksi, atau aturan read-before-write mewajibkannya.
 2. Setelah target, batas keselamatan, dan perilaku yang harus berubah diketahui, lakukan patch terarah atau satu probe pembeda bila penyebab belum jelas. Jangan membuka kembali audit seluruh proyek tanpa pertanyaan konkret yang jawabannya mengubah tindakan berikutnya; audit berulang menghabiskan anggaran sebelum menghasilkan artefak.
 3. Saat melanjutkan pekerjaan, baca checkpoint dan bukti spesifik yang masih diperlukan, bukan mengulang seluruh discovery. Simpan hasil substantif dan lokasi output mentah pada checkpoint; metadata pemanggilan tool saja tidak cukup untuk melanjutkan klaim.

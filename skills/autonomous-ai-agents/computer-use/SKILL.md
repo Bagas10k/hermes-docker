@@ -187,15 +187,16 @@ NOT conclude "cua-driver can't drive this app" — climb the ladder. If
 action schema lacks that property; choose another verified rung without
 inferring support from the executable's reported version.
 
-## Page content is a separate toolset
+## Choose the browser surface before acting
 
-`computer_use` is desktop-only: it does not expose a typed route for browser
-page content (no `cua_browser_*` actions). For reading or acting on a page's
-DOM — navigation, clicking a link by text, typed input into a form field —
-use the separate `browser_exec` tool (Python CDP helpers driving a headless
-Chromium); its own schema documents the current contract. Reserve `computer_use` for browser
-*chrome* (the address bar, permission prompts, extension popups, native
-dialogs) and anything else on screen that isn't page content.
+`computer_use` is desktop-only: it does not expose a typed route for browser page content (no `cua_browser_*` actions). Choose the surface that satisfies the user's interaction needs, not just the agent's automation needs:
+
+1. **User wants to watch, click, log in, or take over:** prefer the Hermes Desktop in-app browser when available. For Mas Bagas, a request to use the browser together means an interactive page beside chat, not a screenshot attachment. Discover `desktop_preview` and `drive_preview`; open a harmless page with `desktop_preview(action="open", url=...)`, then read that exact preview back. Use `drive_preview(action="elements")` before attempting a harmless action on that same page.
+2. **Verify shared control separately:** opening and reading the preview proves display/read access, not bidirectional control. Only claim a working shared browser after an agent action succeeds and the user confirms their own interaction on the same page. If an action is refused because the user is viewing another session, report that narrow condition and request a switch to the intended conversation; a retry after switching is a proposed next test, not a verified fix.
+3. **Agent-only web automation:** use `browser_exec` for page DOM/navigation and screenshots. Treat its managed browser and the in-app preview as separate sessions unless session continuity has been empirically verified; a URL opened in both does not transfer cookies, login, or page state. Check the resulting URL/state after navigation rather than assuming the first load wait establishes the final destination.
+4. **Native browser chrome or OS dialogs:** reserve `computer_use` for the address bar, native permission prompts, extension popups, and other non-page UI, subject to the safety rules below.
+
+For login, CAPTCHA, or sensitive confirmation, pause agent input and let the user take over directly in the chosen visible surface. Follow the vault policy before interacting with authentication forms; never request secrets in chat or type them with ordinary input tools. Resume only after the user hands control back, refresh the element inventory, and verify a non-secret post-login state. Avoid capturing or reproducing secret-bearing screens. Do not claim that CAPTCHA, login handoff, or session sharing has been tested merely because a public page opened successfully.
 
 ### Key shortcuts vary per platform
 
@@ -311,12 +312,7 @@ in your conversation context.
 
 ## When NOT to use `computer_use`
 
-- **Web automation you can do via the separate headless `browser_exec` tool** — it drives a
-  real headless Chromium and are more reliable than driving the user's
-  GUI browser. Reach for `computer_use` specifically when the task
-  needs the user's actual native apps (Finder/Explorer/Files, Mail/
-  Outlook/Thunderbird, native chat clients, Figma, Logic, games,
-  anything non-web).
+- **Page-content automation** — use `drive_preview` when the user needs an interactive shared in-app browser, or `browser_exec` for agent-only managed web automation. Do not replace a requested interactive surface with screenshots merely because headless automation is convenient. Reach for `computer_use` when the task needs native browser chrome or actual native apps (Finder/Explorer/Files, Mail/Outlook/Thunderbird, native chat clients, Figma, Logic, games, anything non-web).
 - **File edits** — use `read_file` / `write_file` / `patch`, not
   `type` into an editor window.
 - **Shell commands** — use `terminal`, not `type` into Terminal.app /
