@@ -21,6 +21,15 @@ Skill ini mengelola, memantau, dan memverifikasi integritas koneksi Cloudflare T
 - Memeriksa endpoint observabilitas `/ready` dan Prometheus `/metrics`.
 - Melakukan audit supervisi proses tunnel di PM2 (`cf-tunnel-1`, `cf-tunnel-2`).
 - Mendeteksi anomali jabat tangan QUIC (UDP) atau koneksi HA yang terdegradasi.
+- Menghentikan konektor lokal secara persisten, termasuk tunnel bawaan aplikasi, tanpa mengubah token bersama atau konektor di host lain.
+
+## Local shutdown invariants
+
+- Pisahkan konektor lokal, token/tunnel Cloudflare bersama, dan aplikasi upstream sebelum bertindak. Untuk permintaan mematikan tunnel lokal, hentikan konektornya dan auto-start lokal saja; jangan hapus tunnel di akun, cabut/rotasi token, ubah DNS, atau sentuh host lain.
+- Jika cakupan belum jelas dan mengubah sasaran tindakan, tanyakan apakah satu atau semua tunnel lokal. Setelah cakupan jelas, inventarisasi systemd user/system, PM2, Docker, dan supervisor tunnel bawaan aplikasi; satu proses berhenti tidak membuktikan semua jalur auto-start tertutup.
+- Gunakan API/client resmi aplikasi untuk mematikan tunnel yang dikelolanya, bukan sekadar membunuh child `cloudflared` atau mengedit state file; supervisor dapat menyalakan ulang child dan membuat status tersimpan tidak sesuai runtime.
+- Verifikasi proses lokal, pengaturan restart persisten, status tunnel aplikasi, dan kesehatan upstream secara terpisah. Tidak adanya proses lokal tidak membuktikan VPS lain sehat; laporkan host lain sebagai tidak disentuh, bukan sudah terverifikasi.
+- Baca resep [penghentian konektor lokal](references/local-connector-shutdown.md) untuk urutan perintah dan bukti kelulusan. Prosedur health check di bawah berlaku untuk tunnel yang memang diminta tetap aktif, bukan tunnel yang sengaja dimatikan.
 
 ## Prerequisites
 

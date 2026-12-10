@@ -16,9 +16,9 @@ metadata:
 
 Work GitHub end to end with the `gh` CLI (REST fallback where noted): auth,
 issues, the PR lifecycle, issue-to-PR delivery, code review, and repo
-management. This skill consolidates six former skills; each workflow lives
-complete in its reference file — ALWAYS read the matching reference before
-starting that workflow, the body below only routes.
+management. Apply the core discipline and verification rules below to every
+operation. Read the matching topical reference before starting its specialized
+workflow; references supplement these standing rules rather than replace them.
 
 ## Routing
 
@@ -30,6 +30,7 @@ starting that workflow, the body below only routes.
 | Carry an ISSUE to a verified PR (full delivery loop) | `references/issue-to-pr.md` |
 | Review someone's PR: diffs, inline comments, verdict | `references/code-review.md` |
 | Clone/create/fork repos, remotes, releases | `references/repo-management.md` |
+| Back up an existing project into a new remote branch | `references/repo-management.md` → “Source backup into a new branch” |
 
 Supporting assets: `scripts/gh-env.sh` + `scripts/git-credential-token.py`
 (auth helpers), `templates/` (PR bodies, bug report, feature request),
@@ -68,6 +69,8 @@ Supporting assets: `scripts/gh-env.sh` + `scripts/git-credential-token.py`
 - Cross-cutting: every claim about remote state (CI, merge, release,
   issue state) is backed by a fresh `gh` read, never memory.
 - When publishing a source snapshot of a running app, keep production untouched: review and commit an explicit allowlist in separate staging. Verify the exact owner/repo and intended visibility before the first source push; create the empty private repo separately from the push when privacy is required, because a combined create-and-push leaves no verification gate. `gh repo view <owner/repo> --json nameWithOwner,isPrivate,url` checks remote privacy; `package.json` does not.
+- For a backup into a new branch, preserve the user's exact branch spelling; do not normalize it, replace an existing branch, change the default branch, or deploy. A project without `.git` is a source tree, not a reason to initialize Git in the live directory: clone the destination into separate staging and import only the reviewed snapshot. Follow the new-branch recipe in `references/repo-management.md`.
+- Identify what is being backed up before committing: a host working tree and a container's deployed code may differ. Resolve a material source ambiguity with a bounded manifest/hash comparison and one targeted question if needed; do not silently choose or blend versions. Report a Git source snapshot as code only, with databases, credentials and uploads explicitly excluded—not as a complete production restore backup.
 - For a reusable snapshot of a production frontend, prefer the smallest standalone package that serves the approved scope. Preserve the URL base path (or update all links and assets consistently), include local startup steps and a short code map, and document omitted integrations. Disable production-bound forms, chat, or other API actions visibly unless a separately configured backend is in scope. Before pushing, start the staged package, exercise the affected routes and actions in a browser, and inspect network requests for accidental calls to production; a successful page load alone does not catch those calls. For public repos, verify the expected commit is readable without authentication.
 - For a requested README preview, commit an image of the actual UI rendered against wholly synthetic data, never a live operational capture, even in a private repo. Follow `references/repo-management.md` and deliver the verified repository link, visibility, and README preview result. Read back the pushed SHA and compare remote README and image bytes at that SHA (`gh api -H 'Accept: application/vnd.github.raw+json' ... | cmp - <local-file>`). If browser access is unavailable, fetch `repos/<owner>/<repo>/readme?ref=<sha>` with `Accept: application/vnd.github.html+json` and check the expected image tag; report this as rendered HTML verification, not a visual browser check.
 - If a read-back command fails after a write, query the exact remote target before retrying the write; failure to verify does not mean the write failed. In the final report, distinguish publication evidence from local test scope: a syntax-only test is not a startup or integration test, and production health is not proof of publication.

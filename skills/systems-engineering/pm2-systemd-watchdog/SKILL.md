@@ -75,7 +75,18 @@ pm2 jlist | jq '.[] | {name: .name, status: .pm2_env.status, mem_mb: (.monit.mem
    pm2 save
    ```
 
+## Intentional shutdown and persistence
+
+1. Map the requested process to its actual owner before stopping it: systemd user/system units, PM2, Docker, or an application's built-in supervisor. Inspect only safe identity/status fields; raw command lines and full environment dumps can expose tokens.
+2. Stop only the authorized component and disable its restart path together. For a user unit use `systemctl --user disable --now <unit>`; for PM2 use `pm2 stop <name>` then `pm2 save`; for Docker use `docker update --restart=no <container>` then `docker stop <container>`. Check system units separately when applicable. Preserve application services when the requested target is their tunnel.
+3. Read back both runtime and persisted intent: systemd active/enabled states, PM2 live status plus the matching saved dump entry, Docker running state plus restart policy, and application-managed enable/running flags. Do not resurrect or reboot unrelated services just to test persistence.
+4. Treat an intentionally stopped component as success for a shutdown request, not as a watchdog fault to repair. Report unaffected services separately; a generic all-services-healthy gate is inappropriate for deliberate shutdown.
+
+For Cloudflare connectors shared across hosts, follow `cloudflare-tunnel-sentinel`: stop local connectors without revoking the shared token, and include application-managed tunnels in discovery.
+
 ## 9router runtime and combo checks
+
+- For its built-in tunnel, inspect the installed CLI API client before guessing endpoint paths or editing state files. When the installed client exports them, use `disableTunnel()` and read back `getTunnelStatus()` through that same client; it handles the local authentication conventions. Extract only success/HTTP status and tunnel enabled/running flags, not URLs or credentials. Keep the router itself running.
 
 - Resolve the actual Node executable before writing a unit: `/usr/bin/node` can be obsolete even when interactive `node` is current. Check both versions; use the verified absolute executable path. Avoid competing CLI and systemd listeners on port 20128; stop only the identified old process before starting the unit.
 - Probe `/v1/models`, not just the dashboard. In 9router 0.5.95, object-valued combo models can raise `b.includes is not a function`; normalize model objects to routedModel/fullModel/provider+model in the shared combo reader, preserving stored configuration. The installed regression check is `app/check-combo-models.cjs`; compiled bundle patches can be overwritten by upgrades and must be rechecked afterwards.

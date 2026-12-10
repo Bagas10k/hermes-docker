@@ -1,6 +1,6 @@
 ---
 name: hermes-agent-skill-authoring
-description: "Author in-repo SKILL.md files: frontmatter and structure."
+description: "Use when authoring skills. Capture reusable workflows."
 version: 2.0.0
 author: Hermes Agent
 license: MIT
@@ -11,14 +11,16 @@ metadata:
     related_skills: [requesting-code-review]
 ---
 
-# Authoring Hermes-Agent Skills (in-repo)
+# Authoring and Maintaining Hermes-Agent Skills
 
 ## Overview
 
 There are two places a SKILL.md can live:
 
 1. **User-local:** `~/.hermes/skills/<maybe-category>/<name>/SKILL.md` — personal, not shared. Created via `skill_manage(action='create')`.
-2. **In-repo (this skill is about this case):** `skills/<category>/<name>/SKILL.md` or `optional-skills/<category>/<name>/SKILL.md` inside the hermes-agent repo — committed, shipped with the package. Use `write_file` + `git add`. `skill_manage(action='create')` does NOT target this tree.
+2. **In-repo:** `skills/<category>/<name>/SKILL.md` or `optional-skills/<category>/<name>/SKILL.md` inside the hermes-agent repo — committed, shipped with the package. Use the in-repo workflow below. `skill_manage(action='create')` does NOT target this tree.
+
+Use the session-review procedure below for maintaining either kind of skill. Apply the repo-specific standards, tests, documentation generation, and commit steps only when working on an authorized repository contribution; a user-local library review does not itself authorize repository or production operations.
 
 In-repo skills must meet the repo's **hardline authoring standards** (see AGENTS.md, "Skill authoring standards (HARDLINE)" — that section is the source of truth; this skill is the operational walkthrough). Reviewers reject PRs that violate them, so meeting them up front is cheaper than a salvage pass later.
 
@@ -27,7 +29,16 @@ In-repo skills must meet the repo's **hardline authoring standards** (see AGENTS
 - User asks you to add a skill "in this branch / repo / commit"
 - You're committing a reusable workflow that should ship with hermes-agent
 - You're editing an existing skill under `skills/` or `optional-skills/` (use `patch` for small edits, `write_file` for rewrites; `skill_manage` still works for patch on in-repo skills, but not for `create`)
-- Don't use for: personal skills in `~/.hermes/skills/` (just use `skill_manage`)
+- User asks to review a conversation and improve the existing skill library.
+- User corrects a recurring workflow, output style, or verification standard that the governing skill should carry into future sessions.
+
+## Reviewing Session Lessons
+
+1. **Extract evidence, not a task replay.** Identify explicit user corrections and methods that actually worked. Convert each into an imperative rule with a short causal reason. Do not promote unresolved attempts into a reliable recipe, preserve transient setup failures as permanent tool limitations, or resume the historical task during a library review. If a setup fix was verified, preserve the fix rather than the failure.
+2. **Find the existing home before writing.** Reload the closest skill used in the conversation with `skill_view(name)`. Read relevant supporting files with `skill_view(name, file_path=...)` and compare for the same lesson; strengthen existing wording rather than append a duplicate. If no loaded skill fits, use `skills_list` and load an existing class-level candidate before considering a new skill. Complete this bounded comparison once; do not loop through unchanged reads instead of applying the identified edit.
+3. **Put the rule at the right level.** Keep standing user preferences and universal gates complete in SKILL.md. Use a small set of topical references for conditional depth, templates for copyable starters, and scripts for repeatable actions. Extend an existing topical file before adding one. Write steps in execution order with concrete tools, decision points, and checkable completion criteria; omit incident IDs, dates, and session narratives. A routing table may assist navigation but must not replace the skill's own actionable rules.
+4. **Apply the smallest durable edit.** Use `skill_manage` for user-local maintenance. Freshly load each existing target before patching it, including the exact supporting file before overwriting it. Fix misleading sentences in place rather than append an update beneath them. Respect a skill-only tool scope without delegating, probing production, or running unrelated commands. If read-before-write refuses, load the named target once and retry once. If the skill is user-locked, stop editing that target and report the suggestion; do not clone it under a new name.
+5. **Verify the edit and close briefly.** Require a successful mutation result before claiming the library changed; a skill read is not an update. Report which skill changed and the practical rule it now carries, without claiming unexecuted runtime tests or historical task completion. Note overlapping skills for later consolidation but never delete one during this review. If the bounded comparison finds no new correction or validated technique, say `Nothing to save.` rather than manufacture a rule.
 
 ## Decide the Tier First: Bundled vs Optional
 
@@ -107,7 +118,7 @@ POSIX-only signals to search for in `scripts/`: `fcntl`, `termios`, `pty`, `os.f
 ## Size Limits
 
 - Full SKILL.md: ≤ 100,000 chars enforced (`MAX_SKILL_CONTENT_CHARS`), but target **~100 lines for a simple skill, ~200 for a complex one**. Peer skills sit at 8-14k chars.
-- Bulky or branch-specific material goes in `references/*.md`, `templates/`, or `scripts/` — pointed to from SKILL.md, not inlined.
+- Keep always-on rules and standing user preferences complete in SKILL.md. Move only conditional topical depth to `references/*.md`, copyable starters to `templates/`, and repeatable executable actions to `scripts/`, with a one-line pointer from SKILL.md. Do not create one supporting file per session.
 - Don't expect the model to inline-write parsers or non-trivial logic every call — ship a helper script in `scripts/` and reference it by path.
 
 ## Body Structure (modern section order)

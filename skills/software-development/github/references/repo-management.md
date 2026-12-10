@@ -136,6 +136,34 @@ curl -s -X POST \
 5. For a new private repo, run `gh repo create "$OWNER/$REPO" --private` without `--push`. Read `gh api "repos/$OWNER/$REPO" --jq '[.full_name, .private] | @tsv'` and require the exact owner/repo and `true` before adding the verified origin and pushing the intended branch. If using an existing remote, verify the same fields and inspect its branch before pushing; do not replace unrelated history.
 6. Read back identity, visibility and default branch, then compare `git rev-parse HEAD` with `gh api "repos/$OWNER/$REPO/commits/$BRANCH" --jq .sha`. Fetch `readme?ref=<sha>` and `contents/<image-path>?ref=<sha>` with the raw media type and compare both files with `cmp`. Check the expected image tag via the HTML media type, or verify visually in a browser if access is available. If a trailing metadata command fails, read back the remote rather than repeating creation or push.
 
+### Source backup into a new branch
+
+Use this for an existing project snapshot, not a feature PR or a replacement of remote history. The commands below are a recipe; only report the steps actually executed and verified.
+
+1. Verify identity and scope once: `gh auth status`, `gh repo view "$OWNER/$REPO" --json nameWithOwner,isPrivate,defaultBranchRef,url`, and `git -C "$SOURCE" rev-parse --show-toplevel`. Record the existing refs with `git ls-remote --heads "https://github.com/$OWNER/$REPO.git"`. Preserve the requested branch literally and validate it with `git check-ref-format --branch "$BRANCH"`; do not repair an invalid name. Require the exact destination ref to be absent. A failed auth/network lookup is not evidence of absence; an existing ref requires a decision rather than force-push.
+2. Establish the snapshot source. If a concrete signal indicates host/deployed divergence, inspect only selected runtime working-directory/mount metadata and compare hashes for relevant source roots and manifests. Do not print the full container environment or collect application records. If host and deployed code materially differ and the requested source is unclear, ask which version to preserve. Do not build, restart, migrate, or merge versions merely to make a backup.
+3. Prepare a separate clone, including when the source has no `.git`:
+
+   ```bash
+   git clone --no-checkout "https://github.com/$OWNER/$REPO.git" "$STAGE"
+   git -C "$STAGE" switch --no-track --create "$BRANCH" "origin/$BASE"
+   ```
+
+   Choose and record `$BASE` from verified repository context; do not assume `main`. `--no-track` prevents the new branch from inheriting the base branch's upstream. Keep all Git changes in staging, not the live source directory. Review candidate workflows and known deployment hooks before publishing; no listed Actions workflows does not prove no external deployment integration exists.
+4. Build a reviewed file manifest and import the snapshot. Keep source, lockfiles, migrations, reviewed static assets and safe configuration templates. Exclude actual environment files, keys, database files/dumps, uploads, logs, caches, dependency directories and operational screenshots/reports containing personal data. Review `.env.example`, deployment config and documentation too; filenames and private visibility do not establish safety. Apply the source's intended deletions within staging so stale base-branch code is not mistaken for part of the snapshot. Do not use a blind whole-tree copy or assume `.gitignore` protects already-tracked files. Record exclusions; database/upload backup is a separate, explicitly scoped artifact, not a reason to commit those records to Git.
+5. Verify staged paths against the reviewed source manifest, including content hashes for unchanged copies and explanations for omissions or sanitization. Run `git diff --cached --check`, inspect `git diff --cached --stat` and commit only reviewed files. If the reviewed tree already equals the base, record that equality instead of manufacturing a change. The untouched remote clone alone does not establish that the current local project was backed up.
+6. Publish only the exact target and read it back:
+
+   ```bash
+   git -C "$STAGE" push --dry-run origin "HEAD:refs/heads/$BRANCH"
+   git -C "$STAGE" push -u origin "HEAD:refs/heads/$BRANCH"
+   git -C "$STAGE" rev-parse HEAD
+   git -C "$STAGE" ls-remote --heads origin "refs/heads/$BRANCH"
+   ```
+
+   Do not add `--force`, `--mirror` or `--all`. Recheck branch absence immediately before publishing. This preflight is not atomic: an ordinary non-force push can fast-forward a concurrently created ref. If strict create-only protection is required and the intended commit object already exists on GitHub, use the create-ref API, which rejects an existing ref; it cannot upload objects that exist only locally. If the target appears concurrently or a read-back fails, inspect that exact ref before taking another write action.
+7. Require the remote SHA to match the intended local commit and compare non-target refs with the baseline. Report any concurrent differences without attributing their cause without evidence. Deliver the branch URL, verified SHA, source scope and exclusions. A clone, local branch, child report, or HTTP 200 from production is not proof of remote backup completion. Do not require rebuilding an unchanged app just to verify Git publication; distinguish source integrity/publication checks from runtime and restore tests, which remain NOT RUN unless actually performed.
+
 ### From a Template
 
 **With gh:**
