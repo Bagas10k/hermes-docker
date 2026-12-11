@@ -82,6 +82,8 @@ Branch naming conventions:
 
 ## 2. Making Commits
 
+When `git diff --check` flags every added CRLF line as trailing whitespace, confirm the line-ending bytes before editing source. If the files consistently use CRLF and the only finding is the carriage return, run `git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check`; this recognizes CRLF while retaining real whitespace checks. Do not normalize live production files solely to satisfy that diagnostic. In isolated staging, verify the committed blob hashes still match the reviewed source.
+
 Use the agent's file tools (`write_file`, `patch`) to make changes, then commit:
 
 ```bash
